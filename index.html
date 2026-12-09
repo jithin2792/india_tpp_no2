@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#08130f">
 <meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="vendor/leaflet.css?v=ec929f1100">
-<link rel="stylesheet" href="style.css?v=ccbb8a5ff2">
+<link rel="stylesheet" href="style.css?v=9adde14f10">
 </head>
 <body>
 
@@ -23,12 +23,13 @@
       <p>Satellite-based emission estimates for India's large coal power plants</p>
     </div>
     <div class="mast-date">
-      <label for="day-select">Observation day</label>
+      <label for="day-button">Observation day</label>
       <div class="day-nav" role="group" aria-label="Choose day">
         <button id="prev-day" type="button" aria-label="Previous day">&#8592;</button>
-        <select id="day-select"></select>
+        <button id="day-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="calendar"></button>
         <button id="next-day" type="button" aria-label="Next day">&#8594;</button>
       </div>
+      <div id="calendar" class="calendar" role="dialog" aria-label="Choose observation day" hidden></div>
     </div>
   </div>
 </header>
@@ -130,7 +131,7 @@
 
 <script src="vendor/leaflet.js?v=5a640ff863"></script>
 <script src="basemap.js?v=bc3a5bbd8f"></script>
-<script src="data.js?v=c89e96f851"></script>
-<script src="app.js?v=14fd1bb41e"></script>
+<script src="data.js?v=6e1e0d99d4"></script>
+<script src="app.js?v=e756fa0090"></script>
 </body>
 </html>

@@ -16,9 +16,9 @@
   const STATUS_TEXT = {
     ok: "Estimate", no_coverage: "Not in swath", too_cloudy: "Cloudy",
     no_plume: "No plume", no_geometry: "No geometry", no_wind: "No wind",
-    wind_rejected: "Wind not aligned", no_estimate: "No flux", error: "Error",
+    wind_rejected: "Wind not aligned", low_wind: "Wind too weak", no_estimate: "No flux", error: "Error",
   };
-  const badgeClass = (s) => (s === "ok" ? "ok" : s === "wind_rejected" || s === "no_estimate" ? "rej" : "no");
+  const badgeClass = (s) => (s === "ok" ? "ok" : s === "wind_rejected" || s === "low_wind" || s === "no_estimate" ? "rej" : "no");
   const fmt = (v, d = 1) => (v == null || Number.isNaN(v) ? "–" : Number(v).toFixed(d));
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const day = (o) => o.t.slice(0, 10);
@@ -36,15 +36,84 @@
   const estimates = {};
   for (const c of codes) estimates[c] = S.overpasses.filter((o) => o.station === c && o.status === "ok");
 
-  // ── Day selector ──────────────────────────────────────────────────────────
-  const sel = $("day-select");
-  for (const d of [...days].reverse()) sel.add(new Option(d, d));
+  // ── Day selector: calendar ────────────────────────────────────────────────
+  // Days with at least one estimate are plain; days without one carry a cross. Observed days
+  // without an estimate can still be opened (clouds, wind rejections); days without any data
+  // cannot. Arrows step through the observed days.
+  const hasEstimate = new Set(days.filter((d) => byDay[d].some((o) => o.status === "ok")));
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+                  "September", "October", "November", "December"];
+  const dayLabel = (d) => `${+d.slice(8)} ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${d.slice(0, 4)}`;
+  const ymd = (y, m, dd) => `${y}-${String(m + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}`;
+  const cal = $("calendar"), dayBtn = $("day-button");
   const hashDay = location.hash.slice(1);
   let current = days.includes(hashDay) ? hashDay : days[days.length - 1];
+  let calMonth;                         // [year, month 0–11] shown in the calendar
+
+  function drawCalendar() {
+    const [y, m] = calMonth;
+    const first = days[0], last = days[days.length - 1];
+    const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;      // weeks start on Monday
+    const nDays = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    let cells = "";
+    for (let i = 0; i < lead; i++) cells += "<span></span>";
+    for (let dd = 1; dd <= nDays; dd++) {
+      const d = ymd(y, m, dd);
+      if (d < first || d > last) { cells += `<span class="out">${dd}</span>`; continue; }
+      const est = hasEstimate.has(d), seen = d in byDay;
+      const cls = [est ? "est" : "none", d === current ? "sel" : ""].join(" ");
+      const title = est ? `${dayLabel(d)}: ${byDay[d].filter((o) => o.status === "ok").length} estimates`
+        : seen ? `${dayLabel(d)}: observed, no estimate` : `${dayLabel(d)}: no data`;
+      cells += `<button type="button" class="${cls}" data-day="${d}" title="${title}" aria-label="${title}"`
+        + `${seen ? "" : " disabled"}${d === current ? ' aria-current="date"' : ""}>${dd}</button>`;
+    }
+    const prevOk = ymd(y, m, 1) > first, nextOk = ymd(y, m, nDays) < last;
+    cal.innerHTML = `<div class="cal-head">
+        <button type="button" class="cal-step" data-step="-1" aria-label="Previous month"${prevOk ? "" : " disabled"}>&#8249;</button>
+        <span>${MONTHS[m]} ${y}</span>
+        <button type="button" class="cal-step" data-step="1" aria-label="Next month"${nextOk ? "" : " disabled"}>&#8250;</button>
+      </div>
+      <div class="cal-grid"><b>Mo</b><b>Tu</b><b>We</b><b>Th</b><b>Fr</b><b>Sa</b><b>Su</b>${cells}</div>
+      <p class="cal-key"><span class="x">&#215;</span> no emission estimate on that day</p>`;
+  }
+  function openCalendar(open) {
+    cal.hidden = !open;
+    dayBtn.setAttribute("aria-expanded", open);
+    if (open) {
+      calMonth = [+current.slice(0, 4), +current.slice(5, 7) - 1];
+      drawCalendar();
+      (cal.querySelector(".sel") || cal.querySelector("button")).focus();
+    }
+  }
+  dayBtn.addEventListener("click", () => openCalendar(cal.hidden));
+  cal.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    if (b.dataset.step) {
+      let [y, m] = calMonth;
+      m += +b.dataset.step;
+      if (m < 0) { m = 11; y--; } else if (m > 11) { m = 0; y++; }
+      calMonth = [y, m];
+      drawCalendar();
+    } else if (b.dataset.day) {
+      openCalendar(false);
+      setDay(b.dataset.day);
+      dayBtn.focus();
+    }
+  });
+  // close on a click outside; composedPath() still holds the clicked element after a month step
+  // has redrawn the calendar (cal.contains(e.target) is then false and closed it)
+  document.addEventListener("click", (e) => {
+    const path = e.composedPath();
+    if (!cal.hidden && !path.includes(cal) && !path.includes(dayBtn)) openCalendar(false);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !cal.hidden) { openCalendar(false); dayBtn.focus(); }
+  });
 
   function setDay(d) {
     current = d;
-    sel.value = d;
+    dayBtn.innerHTML = `${dayLabel(d)}${hasEstimate.has(d) ? "" : ' <span class="x" title="No emission estimate">&#215;</span>'} <span class="caret">&#9662;</span>`;
     history.replaceState(null, "", "#" + d);
     const i = days.indexOf(d);
     $("prev-day").disabled = i <= 0;
@@ -52,7 +121,6 @@
     renderDay();
     renderTimeseries();
   }
-  sel.addEventListener("change", () => setDay(sel.value));
   $("prev-day").addEventListener("click", () => setDay(days[days.indexOf(current) - 1]));
   $("next-day").addEventListener("click", () => setDay(days[days.indexOf(current) + 1]));
   // Default view: only plants with an estimate, no search or state filter (also after a reload,
@@ -115,7 +183,7 @@
 
   function bestOf(list) {
     // Prefer an estimate; otherwise the most informative status
-    const order = ["ok", "wind_rejected", "no_estimate", "no_geometry", "no_plume", "no_wind", "too_cloudy", "error", "no_coverage"];
+    const order = ["ok", "wind_rejected", "low_wind", "no_estimate", "no_geometry", "no_plume", "no_wind", "too_cloudy", "error", "no_coverage"];
     return [...list].sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status))[0];
   }
 

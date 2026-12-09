@@ -48,15 +48,42 @@ button, select, input { font: inherit; }
 .mast-title p { margin: 3px 0 0; color: var(--mast-ink-2); font: .92rem/1.4 var(--sans); }
 .mast-date label { display: block; font: 600 .68rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--mast-ink-2); margin-bottom: 6px; }
 .day-nav { display: flex; }
-.day-nav button, .day-nav select {
+.day-nav button {
   background: transparent; color: var(--mast-ink); border: 1px solid rgba(255,255,255,.35);
   height: 34px; padding: 0 10px; border-radius: 0; font-family: var(--mono); font-size: .9rem;
 }
-.day-nav select { border-left: 0; border-right: 0; cursor: pointer; }
-.day-nav select option { color: var(--ink); background: var(--paper-2); }
+#day-button { border-left: 0; border-right: 0; min-width: 150px; }
+#day-button .caret { font-size: .7rem; color: var(--mast-ink-2); margin-left: 4px; }
+.x { color: var(--warn); font-weight: 700; }
 .day-nav button { cursor: pointer; min-width: 36px; }
-.day-nav button:hover:not(:disabled), .day-nav select:hover { background: rgba(255,255,255,.08); }
+.day-nav button:hover:not(:disabled) { background: rgba(255,255,255,.08); }
 .day-nav button:disabled { opacity: .35; cursor: default; }
+/* calendar pop-up under the day button */
+.mast-date { position: relative; }
+.calendar { position: absolute; right: 0; top: calc(100% + 6px); z-index: 1100; width: 300px;
+  background: var(--paper-2); color: var(--ink); border: 1px solid var(--rule-strong); padding: 10px 12px 8px;
+  font-family: var(--sans); }
+.calendar[hidden] { display: none; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+  font: 700 .82rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.cal-step { background: none; border: 1px solid var(--rule); color: var(--ink); width: 30px; height: 28px;
+  cursor: pointer; font-size: 1.1rem; line-height: 1; }
+.cal-step:disabled { opacity: .3; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+.cal-grid b { font: 600 .66rem/1 var(--sans); letter-spacing: .08em; color: var(--ink-3); padding: 4px 0 6px; }
+.cal-grid > span, .cal-grid button { position: relative; height: 34px; display: flex; align-items: center;
+  justify-content: center; font: .85rem var(--mono); }
+.cal-grid > span.out { color: #3a4541; }
+.cal-grid button { background: none; border: 1px solid transparent; color: var(--ink); cursor: pointer; padding: 0; }
+.cal-grid button:hover:not(:disabled) { border-color: var(--teal); }
+.cal-grid button.est { color: var(--ink); }
+.cal-grid button.none { color: var(--ink-3); }
+.cal-grid button.none::after { content: "\00d7"; position: absolute; top: 1px; right: 4px; color: var(--warn);
+  font: 700 .95rem/1 var(--sans); pointer-events: none; }
+.cal-grid button:disabled { cursor: default; }
+.cal-grid button.sel { background: var(--teal); color: #00110f; font-weight: 700; }
+.cal-grid button.sel.none::after { color: #6a2a00; }
+.cal-key { margin: 8px 0 0; font-size: .74rem; color: var(--ink-3); }
 
 /* ── Section bar ──────────────────────────────────────────────────────── */
 .subnav { position: sticky; top: 0; z-index: 1000; background: var(--paper); border-bottom: 1px solid var(--rule); }
@@ -246,7 +273,8 @@ dialog .close { display: block; margin: 0 0 8px auto; background: transparent; c
   .mast-title p { font-size: .78rem; }
   .mast-date { grid-column: 1 / -1; }
   .mast-date label { display: none; }
-  .day-nav select { flex: 1; }
+  .day-nav #day-button { flex: 1; }
+  .calendar { left: 0; right: 0; width: auto; }
   /* section bar scrolls sideways instead of wrapping */
   .subnav-inner { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 18px; }
   .subnav-inner::-webkit-scrollbar { display: none; }
