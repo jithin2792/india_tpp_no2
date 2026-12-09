@@ -13,6 +13,11 @@ series and the method notes. The tables are plain text:
 - `emissions.txt`: one row per observed overpass (best available version)
 - `emissions_summary.txt`: per-plant statistics of all estimates so far
 
+Method adapted from: Sukumaran, J., Pillai, D., Kuhlmann, G., Thilakan, V., and Dhiman, A.:
+Monitoring Indian CO2 emissions: An integrated satellite-based dual-species approach using
+TROPOMI and CO2M retrievals, Atmos. Meas. Tech., 19, 8229–8251,
+https://doi.org/10.5194/amt-19-8229-2026, 2026.
+
 Estimates are first made with near-real-time data and GFS wind and are improved
 later (ERA5 wind, then the offline TROPOMI product), so recent values can change.
 

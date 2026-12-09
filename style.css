@@ -177,6 +177,7 @@ tbody tr:hover { background: var(--bg); }
 
 .method { font-size: .9rem; }
 .method ul { padding-left: 1.2rem; }
+.method .ref { padding-left: 1.2rem; text-indent: -1.2rem; color: var(--muted); }
 
 
 dialog { border: 0; padding: 0; background: transparent; max-width: 96vw; }

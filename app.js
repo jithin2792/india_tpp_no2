@@ -364,7 +364,14 @@
 
   // ── Method + footer ───────────────────────────────────────────────────────
   const M = S.method;
-  $("method").innerHTML = `<ul>
+  $("method").innerHTML = `<p>The plume detection and cross-sectional flux method used here is adapted from
+    Sukumaran et al. (2026), where it was developed for Indian coal-fired power plants with TROPOMI NO<sub>2</sub>
+    and CO2M CO<sub>2</sub> retrievals.</p>
+  <p class="ref">Sukumaran, J., Pillai, D., Kuhlmann, G., Thilakan, V., and Dhiman, A.: Monitoring Indian CO<sub>2</sub>
+    emissions: An integrated satellite-based dual-species approach using TROPOMI and CO2M retrievals,
+    <i>Atmos. Meas. Tech.</i>, 19, 8229–8251,
+    <a href="https://doi.org/10.5194/amt-19-8229-2026" target="_blank" rel="noopener">https://doi.org/10.5194/amt-19-8229-2026</a>, 2026.</p>
+  <ul>
     <li><b>Data:</b> TROPOMI/Sentinel-5P L2 tropospheric NO<sub>2</sub>, pixels with qa ≥ ${M.qa_min}, from NASA GES DISC. Downloaded granules are deleted after processing.</li>
     <li><b>Versions:</b> every estimate is first <span class="ver v-prelim">Preliminary</span> (near-real-time NRTI retrieval + GFS wind, same day), is recomputed with <span class="ver v-era5">ERA5 wind</span> about ${M.era5_delay} days later, and becomes <span class="ver v-final">Final</span> with the offline (OFFL) retrieval + ERA5 after about two weeks — again if a reprocessed (RPRO) retrieval appears. The page always shows the best version available; the version history is kept.</li>
     <li><b>Plume detection:</b> statistical core identification (running-median background, Gaussian smoothing, significance threshold) and boundary extension by contours, within ${M.proximity_km} km of the plant.</li>
