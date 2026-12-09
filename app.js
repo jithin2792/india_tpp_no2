@@ -61,42 +61,23 @@
   for (const st of [...new Set(codes.map((c) => S.stations[c].state).filter(Boolean))].sort())
     $("state-filter").add(new Option(st, st));
 
-  // ── Theme toggle (index.html applies the saved or system theme before the first paint) ──
-  const themeBtn = $("theme-toggle");
-  function labelThemeButton() {
-    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    themeBtn.title = `Switch to ${next} theme`;
-    themeBtn.setAttribute("aria-label", themeBtn.title);
-  }
-  labelThemeButton();
-  themeBtn.addEventListener("click", () => {
-    const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem("theme", t); } catch (e) { /* private mode: not remembered */ }
-    labelThemeButton();
-    styleBasemap();
-    renderMap(byDay[current] || []);      // marker colours come from the theme too
-  });
-
   // ── Map ───────────────────────────────────────────────────────────────────
   // Basemap drawn from web/basemap.js (Natural Earth, India point of view) — no
   // tile server, which also keeps the page working when opened from disk
   // The rest of the page works without the map (e.g. if leaflet.js fails to load)
   const markers = {};
-  let styleBasemap = () => {};
   if (window.L) {
     const map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.1, minZoom: 3.5, maxZoom: 9 })
       .fitBounds([[7.5, 68.0], [33.5, 97.5]]);   // all sites, at any screen width
+    const css0 = getComputedStyle(document.documentElement);
+    const v = (n) => css0.getPropertyValue(n).trim();
     const B = window.BASEMAP;
-    const layers = [B.neighbours, B.india, B.states].map((g) => L.geoJSON(g, { interactive: false }).addTo(map));
-    styleBasemap = () => {       // colours from the CSS theme tokens (again after a theme switch)
-      const css = getComputedStyle(document.documentElement);
-      const v = (n) => css.getPropertyValue(n).trim();
-      layers[0].setStyle({ color: v("--map-border"), weight: 0.6, fillColor: v("--map-other"), fillOpacity: 1 });
-      layers[1].setStyle({ color: v("--map-border"), weight: 1.1, fillColor: v("--map-land"), fillOpacity: 1 });
-      layers[2].setStyle({ color: v("--map-state"), weight: 0.6 });
-    };
-    styleBasemap();
+    L.geoJSON(B.neighbours, { interactive: false,
+      style: { color: v("--map-border"), weight: 0.6, fillColor: v("--map-other"), fillOpacity: 1 } }).addTo(map);
+    L.geoJSON(B.india, { interactive: false,
+      style: { color: v("--map-border"), weight: 1.1, fillColor: v("--map-land"), fillOpacity: 1 } }).addTo(map);
+    L.geoJSON(B.states, { interactive: false,
+      style: { color: v("--map-state"), weight: 0.6 } }).addTo(map);
     map.attributionControl.setPrefix("").addAttribution("Boundaries: Natural Earth");
     for (const c of codes) {
       const st = S.stations[c];
