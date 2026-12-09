@@ -19,36 +19,27 @@
   --map-border: #8d949b;
   --map-state: #c9cdd1;
 }
+/* Dark theme (black background): chosen with the header toggle and saved in localStorage,
+   otherwise the system setting. index.html sets data-theme before the first paint; the media
+   query only covers browsers without JavaScript. Keep both blocks identical. */
+:root[data-theme="dark"] {
+  --bg: #000000; --surface: #131518; --text: #e7e8ea; --muted: #a0a5ab; --border: #2c3035;
+  --brand: #2bcdc7; --brand-light: #2bcdc7; --brand-ink: #e7ece9; --accent: #2bcdc7; --ok: #2bcdc7;
+  --warn: #f0a35a; --none: #6b7178; --shadow: none;
+  --map-sea: #05090c; --map-land: #24282c; --map-other: #16181b; --map-border: #7c838a; --map-state: #43484e;
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #15171a;
-    --surface: #1e2125;
-    --text: #e7e8ea;
-    --muted: #a0a5ab;
-    --border: #33373c;
-    --brand: #2bcdc7;
-    --brand-light: #2bcdc7;
-    --brand-ink: #e7ece9;
-    --accent: #2bcdc7;
-    --ok: #2bcdc7;
-    --warn: #f0a35a;
-    --none: #6b7178;
-    --shadow: none;
-    --map-sea: #10161c;
-    --map-land: #2a2e33;
-    --map-other: #202327;
-    --map-border: #7c838a;
-    --map-state: #454a50;
+  :root:not([data-theme]) {
+    --bg: #000000; --surface: #131518; --text: #e7e8ea; --muted: #a0a5ab; --border: #2c3035;
+    --brand: #2bcdc7; --brand-light: #2bcdc7; --brand-ink: #e7ece9; --accent: #2bcdc7; --ok: #2bcdc7;
+    --warn: #f0a35a; --none: #6b7178; --shadow: none;
+    --map-sea: #05090c; --map-land: #24282c; --map-other: #16181b; --map-border: #7c838a; --map-state: #43484e;
+    color-scheme: dark;
   }
 }
-:root[data-theme="dark"] {
-  --bg: #15171a; --surface: #1e2125; --text: #e7e8ea; --muted: #a0a5ab;
-  --border: #33373c; --accent: #2bcdc7; --ok: #2bcdc7; --warn: #f0a35a;
-  --brand: #2bcdc7; --brand-light: #2bcdc7; --brand-ink: #e7ece9;
-  --none: #6b7178; --shadow: none;
-  --map-sea: #10161c; --map-land: #2a2e33; --map-other: #202327;
-  --map-border: #7c838a; --map-state: #454a50;
-}
+/* Light/dark variants of an element (logos, toggle icon) */
+:root[data-theme="dark"] .only-light, :root:not([data-theme="dark"]) .only-dark { display: none !important; }
 
 * { box-sizing: border-box; }
 body {
@@ -86,12 +77,16 @@ sub { font-size: .72em; line-height: 0; vertical-align: -.25em; }
 .lab-link:hover { color: var(--brand); text-decoration: underline; }
 .credits { max-width: 640px; margin: 0; }
 .sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+.top-controls { display: flex; gap: 10px; align-items: center; }
 .day-nav { display: flex; gap: 6px; }
 .day-nav button, .day-nav select, .section-head select {
   font: inherit; color: var(--text); background: var(--bg);
   border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px;
 }
 .day-nav button { min-width: 36px; cursor: pointer; }
+.theme-toggle { min-width: 36px; height: 34px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); color: var(--text); font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--brand); color: var(--brand); }
 .day-nav button:disabled { opacity: .4; cursor: default; }
 
 .overview { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
