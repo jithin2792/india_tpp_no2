@@ -273,3 +273,12 @@ dialog .close { display: block; margin: 0 0 8px auto; background: transparent; c
   td:first-child { min-width: 170px; }
   .foot-inner { flex-direction: column; gap: 16px; }
 }
+
+/* Browsers without CSS aspect-ratio (iOS < 15, older Android browsers): fixed heights instead */
+@supports not (aspect-ratio: 1 / 1) {
+  #map { width: 100%; height: 640px; max-height: 82vh; }
+  .fig { height: auto; }
+  .fig img { height: auto; }
+  .nofig-box, .nofig { min-height: 300px; }
+  @media (max-width: 640px) { #map { height: 112vw; } }
+}

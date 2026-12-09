@@ -1,5 +1,5 @@
 # GHG Emission Monitoring (GMA Lab) - NOx emissions of Indian coal power plants from TROPOMI NO2
-# All NOx estimates so far, per plant: mean, standard deviation, median and 25-75 % range. Generated 2026-12-09 06:33 UTC.
+# All NOx estimates so far, per plant: mean, standard deviation, median and 25-75 % range. Generated 2026-12-09 06:38 UTC.
 # NOx in kilotonnes per year (as NO2). '-' = only one estimate.
 # Single-overpass estimates are noisy with occasional outliers: the median and the 25-75 % range
 # are more robust than mean and standard deviation (the website's time series shows those).
