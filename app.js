@@ -148,9 +148,9 @@
     const ok = new Set(rows.filter((o) => o.status === "ok").map((o) => o.station));
     const cloudy = new Set(rows.filter((o) => o.status === "too_cloudy").map((o) => o.station));
     $("day-stats").innerHTML = [
-      [`${ok.size}<small>/${codes.length}</small>`, "plants with an emission estimate"],
-      [seen.size, "plants inside the TROPOMI swath"],
-      [cloudy.size, "plants hidden by cloud"],
+      [`${ok.size}<small>/${codes.length}</small>`, "sites with an emission estimate"],
+      [seen.size, "sites inside the TROPOMI swath"],
+      [cloudy.size, "sites hidden by cloud"],
     ].map(([v, l]) => `<div><dt>${v}</dt><dd>${l}</dd></div>`).join("");
     renderMap(rows);
     renderCards();
