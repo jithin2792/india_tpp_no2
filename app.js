@@ -70,6 +70,7 @@
   // tile server, which also keeps the page working when opened from disk
   // The rest of the page works without the map (e.g. if leaflet.js fails to load)
   const markers = {};
+  let markerScale = () => 1;
   if (window.L) {
     // India's full extent (Natural Earth outline in basemap.js, incl. Ladakh and the Andaman and
     // Nicobar Islands). The map opens fitted to it; zooming out and panning stop at it.
@@ -82,7 +83,16 @@
       if (map.getZoom() === undefined || map.getZoom() <= z + 1e-6) map.fitBounds(INDIA, { animate: false });
     };
     fitIndia();
-    map.on("resize", fitIndia);
+    // Circle sizes are set for a ~580 px wide map; smaller on narrow (phone) maps
+    markerScale = () => Math.min(1, Math.max(0.6, map.getSize().x / 580));
+    map.on("resize", () => { fitIndia(); renderMap(byDay[current] || []); });
+    // Touch screens: while the map shows all of India a one-finger swipe scrolls the page (the
+    // map is as wide as the screen); after zooming in (pinch or +) the map can be dragged
+    if (L.Browser.mobile) {
+      const setDrag = () => (map.getZoom() > map.getMinZoom() + 0.01 ? map.dragging.enable() : map.dragging.disable());
+      map.on("zoomend", setDrag);
+      setDrag();
+    }
     const css0 = getComputedStyle(document.documentElement);
     const v = (n) => css0.getPropertyValue(n).trim();
     const B = window.BASEMAP;
@@ -117,7 +127,8 @@
       const list = rows.filter((o) => o.station === c);
       const b = list.length ? bestOf(list) : null;
       const ok = b && b.status === "ok";
-      const r = ok ? 5 + 2.2 * Math.sqrt(Math.max(b.nox_kt, 0)) : 5;
+      const k = markerScale();
+      const r = ok ? (5 + 2.2 * Math.sqrt(Math.max(b.nox_kt, 0))) * k : Math.max(3.5, 5 * k);
       markers[c].setStyle({ radius: r, weight: ok ? 1 : 1.3, color: ok ? okC : noC, fillColor: okC,
         fillOpacity: ok ? 0.45 : 0, opacity: b ? 1 : 0.45 });
       const txt = !b ? "Not observed" : ok ? `${fmt(b.nox_kt)} kt/yr NO<sub>x</sub>` : esc(STATUS_TEXT[b.status] || b.status);
@@ -281,7 +292,7 @@
     const c = tsSel.value;
     const pts = estimates[c];
     // Drawn at the box's own width (1 SVG unit = 1 px), so the labels keep their size
-    const W = Math.max(300, Math.round($("ts").clientWidth || 560)), H = 270, L0 = 44, R0 = 6, T0 = 10, B0 = 28;
+    const W = Math.max(280, Math.round($("ts").clientWidth || 560)), H = W < 480 ? 230 : 270, L0 = 44, R0 = 6, T0 = 10, B0 = 28;
     const t0 = Date.parse(days[0] + "T00:00:00Z"), t1 = Date.parse(days[days.length - 1] + "T23:59:59Z");
     const ymax = Math.max(10, ...pts.map((p) => p.nox_kt)) * 1.1;
     const x = (t) => L0 + (W - L0 - R0) * (t - t0) / Math.max(t1 - t0, 1);
