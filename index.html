@@ -4,114 +4,125 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GHG Emission Monitoring</title>
-<meta name="description" content="GMA Lab — GHG emission monitoring: daily NOₓ emission estimates for Indian thermal power plants from TROPOMI NO₂ plumes (cross-sectional flux method).">
+<meta name="description" content="GMA Lab: daily NOₓ emission estimates for Indian coal power plants from TROPOMI NO₂ plumes (cross-sectional flux method).">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand-band" aria-hidden="true"></div>
-  <div class="wrap top-inner">
-    <div class="brand">
-      <picture>
-        <source srcset="gma_logo_dark.png" media="(prefers-color-scheme: dark)">
-        <img class="logo" src="gma_logo.png" alt="GMA Lab" width="76" height="48">
-      </picture>
-      <div class="brand-text">
-        <h1>GHG Emission Monitoring</h1>
-        <p class="sub">NO<sub>x</sub> emissions of thermal power plants estimated from TROPOMI (Sentinel-5P) NO<sub>2</sub> plumes</p>
-      </div>
+
+<header class="masthead">
+  <div class="wrap mast-inner">
+    <a class="mast-id" href="https://home.iiserb.ac.in/~dhanya/" target="_blank" rel="noopener" title="GMA Lab">
+      <img src="gma_logo_dark.png" alt="GMA Lab" width="70" height="44">
+    </a>
+    <div class="mast-title">
+      <h1>GHG Emission Monitoring</h1>
+      <p>Satellite-based emission estimates for India's large coal power plants</p>
     </div>
-    <div class="day-nav" role="group" aria-label="Choose day">
-      <button id="prev-day" type="button" aria-label="Previous day">‹</button>
-      <select id="day-select" aria-label="Day"></select>
-      <button id="next-day" type="button" aria-label="Next day">›</button>
+    <div class="mast-date">
+      <label for="day-select">Observation day</label>
+      <div class="day-nav" role="group" aria-label="Choose day">
+        <button id="prev-day" type="button" aria-label="Previous day">&#8592;</button>
+        <select id="day-select"></select>
+        <button id="next-day" type="button" aria-label="Next day">&#8594;</button>
+      </div>
     </div>
   </div>
 </header>
 
-<nav class="wrap species" aria-label="Species">
-  <span class="tab active" aria-current="page">NO<sub>x</sub> · TROPOMI</span>
-  <span class="tab soon" title="CO₂ emission estimates will be added after the CO2M launch">CO<sub>2</sub> · CO2M <em>after launch</em></span>
+<nav class="subnav" aria-label="Sections">
+  <div class="wrap subnav-inner">
+    <div class="species" aria-label="Species">
+      <span class="sp on" aria-current="page">NO<sub>x</sub> <small>TROPOMI</small></span>
+      <span class="sp off" title="CO₂ estimates will be added after the CO2M launch">CO<sub>2</sub> <small>CO2M, after launch</small></span>
+    </div>
+    <div class="jump">
+      <a href="#overview">Day</a><a href="#series">Time series</a><a href="#plants">Plumes</a><a href="#table">All plants</a><a href="#about">Method</a>
+    </div>
+  </div>
 </nav>
 
 <main class="wrap">
   <p id="load-error" class="load-error" hidden></p>
-  <section class="overview">
-    <div id="map" aria-label="Map of monitored plants"></div>
-    <div class="day-summary">
-      <h2 id="day-title"></h2>
-      <p id="day-overpass" class="muted"></p>
-      <div id="day-stats" class="stats"></div>
-      <p class="muted small">Marker size: estimated NO<sub>x</sub> on this day. Grey: no estimate (cloud, wind, coverage).</p>
+
+  <section id="overview" class="overview">
+    <div class="map-col">
+      <div id="map" aria-label="Map of monitored plants"></div>
+      <p class="caption">Circle area scales with the NO<sub>x</sub> estimate of the day. Open circles: observed, no estimate (cloud, wind or coverage). Click a plant to open its observation.</p>
     </div>
+    <aside class="bulletin">
+      <p class="kicker">Daily summary</p>
+      <h2 id="day-title"></h2>
+      <p id="day-overpass" class="overpass"></p>
+      <dl id="day-stats" class="figures"></dl>
+      <div id="series" class="side-series">
+        <div class="side-head">
+          <p class="kicker">Emission time series</p>
+          <select id="ts-station" class="plain-select" aria-label="Plant for time series"></select>
+        </div>
+        <div id="ts" class="ts"></div>
+      </div>
+    </aside>
   </section>
 
-  <section>
-    <div class="section-head">
-      <h2>Plumes and cross-sections</h2>
+  <section id="plants">
+    <header class="sec-head">
+      <h2>Plume observations</h2>
       <div class="filters">
-        <input type="search" id="search" placeholder="Search plant, code, operator" aria-label="Search plants">
-        <select id="state-filter" aria-label="State"><option value="">All states</option></select>
-        <label class="toggle"><input type="checkbox" id="only-ok" checked> Only with an estimate</label>
+        <input type="search" id="search" autocomplete="off" placeholder="Find plant, code or operator" aria-label="Find plant">
+        <select id="state-filter" autocomplete="off" aria-label="State"><option value="">All states</option></select>
+        <label class="check"><input type="checkbox" id="only-ok" autocomplete="off" checked> With estimate only</label>
       </div>
-    </div>
+    </header>
     <div id="cards" class="cards"></div>
   </section>
 
-  <section>
-    <div class="section-head">
-      <h2>Emission time series</h2>
-      <select id="ts-station" aria-label="Plant for time series"></select>
-    </div>
-    <div id="ts" class="ts"></div>
-  </section>
-
-  <section>
-    <h2>All plants</h2>
-    <p class="muted small">Click a column to sort, a row to show its time series.</p>
+  <section id="table">
+    <header class="sec-head">
+      <h2>All plants</h2>
+      <p class="hint">Sort by clicking a column heading. Select a row to plot its time series.</p>
+    </header>
     <div class="table-scroll">
       <table id="summary">
         <thead><tr>
-          <th data-k="name">Plant</th><th data-k="state">State</th><th class="num" data-k="cap">Capacity (MW)</th>
+          <th data-k="name">Plant</th><th data-k="state">State</th><th class="num" data-k="cap">Capacity, MW</th>
           <th class="num" data-k="n">Overpasses</th><th class="num" data-k="ne">Estimates</th>
-          <th class="num" data-k="med">Median NO<sub>x</sub> (kt/yr)</th><th class="num" data-k="last">Latest (kt/yr)</th>
+          <th class="num" data-k="med">Median NO<sub>x</sub>, kt/yr</th><th class="num" data-k="last">Latest, kt/yr</th>
           <th data-k="date">Latest date</th>
         </tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="small downloads">
-      <a href="emissions.txt" download>Download all results (text)</a> — one row per overpass in which a plant was observed
-      <br><a href="emissions_summary.txt" download>Download summary (text)</a> — per plant: mean NO<sub>x</sub> emission ± standard deviation of all estimates so far
-    </p>
+    <div class="downloads">
+      <a href="emissions.txt" download><b>emissions.txt</b><span>Every observed overpass, one row each</span></a>
+      <a href="emissions_summary.txt" download><b>emissions_summary.txt</b><span>Per plant: mean, spread and median of all estimates</span></a>
+    </div>
   </section>
 
-  <section class="method">
-    <h2>Method</h2>
-    <div id="method"></div>
+  <section id="about" class="method-sec">
+    <header class="sec-head"><h2>Method</h2></header>
+    <div id="method" class="method"></div>
   </section>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <div class="footer-brand">
-      <picture>
-        <source srcset="gma_logo_dark.png" media="(prefers-color-scheme: dark)">
-        <img src="gma_logo.png" alt="GMA Lab" width="57" height="36">
-      </picture>
-      <div><a class="lab-link" href="https://home.iiserb.ac.in/~dhanya/" target="_blank" rel="noopener">GMA Lab</a><br><span class="muted small" id="footer"></span></div>
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-lab">
+      <img src="gma_logo_dark.png" alt="" width="54" height="34">
+      <div>
+        <a href="https://home.iiserb.ac.in/~dhanya/" target="_blank" rel="noopener">GMA Lab</a>
+        <span id="footer"></span>
+      </div>
     </div>
-    <p class="muted small credits">Data: Copernicus Sentinel-5P TROPOMI (ESA/KNMI) via NASA GES DISC ·
-      ERA5 (Copernicus Climate Change Service) · GFS (NOAA) via Open-Meteo ·
-      plant locations © OpenStreetMap contributors, WRI Global Power Plant Database ·
-      boundaries Natural Earth.</p>
+    <p class="credits">Data: Copernicus Sentinel-5P TROPOMI (ESA/KNMI) via NASA GES DISC; ERA5 (Copernicus Climate
+      Change Service); GFS (NOAA) via Open-Meteo. Plant locations &copy; OpenStreetMap contributors and the WRI
+      Global Power Plant Database. Boundaries: Natural Earth.</p>
   </div>
 </footer>
 
 <dialog id="viewer">
-  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
   <img id="viewer-img" alt="">
 </dialog>
 

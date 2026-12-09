@@ -55,6 +55,10 @@
   sel.addEventListener("change", () => setDay(sel.value));
   $("prev-day").addEventListener("click", () => setDay(days[days.indexOf(current) - 1]));
   $("next-day").addEventListener("click", () => setDay(days[days.indexOf(current) + 1]));
+  // Default view: only plants with an estimate, no search or state filter (also after a reload,
+  // when browsers would otherwise restore the last state of the form fields)
+  $("only-ok").checked = true;
+  $("search").value = "";
   $("only-ok").addEventListener("change", renderCards);
   $("search").addEventListener("input", renderCards);
   $("state-filter").addEventListener("change", renderCards);
@@ -67,8 +71,18 @@
   // The rest of the page works without the map (e.g. if leaflet.js fails to load)
   const markers = {};
   if (window.L) {
-    const map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.1, minZoom: 3.5, maxZoom: 9 })
-      .fitBounds([[7.5, 68.0], [33.5, 97.5]]);   // all sites, at any screen width
+    // India's full extent (Natural Earth outline in basemap.js, incl. Ladakh and the Andaman and
+    // Nicobar Islands). The map opens fitted to it; zooming out and panning stop at it.
+    const INDIA = L.latLngBounds([[6.45, 67.85], [37.35, 97.65]]);
+    const map = L.map("map", { scrollWheelZoom: false, zoomSnap: 0.05, zoomDelta: 0.5, maxZoom: 9,
+                               maxBounds: INDIA, maxBoundsViscosity: 1.0 });
+    const fitIndia = () => {
+      const z = map.getBoundsZoom(INDIA, false);     // largest zoom that still shows all of India
+      map.setMinZoom(z);
+      if (map.getZoom() === undefined || map.getZoom() <= z + 1e-6) map.fitBounds(INDIA, { animate: false });
+    };
+    fitIndia();
+    map.on("resize", fitIndia);
     const css0 = getComputedStyle(document.documentElement);
     const v = (n) => css0.getPropertyValue(n).trim();
     const B = window.BASEMAP;
@@ -104,8 +118,9 @@
       const b = list.length ? bestOf(list) : null;
       const ok = b && b.status === "ok";
       const r = ok ? 5 + 2.2 * Math.sqrt(Math.max(b.nox_kt, 0)) : 5;
-      markers[c].setStyle({ radius: r, color: ok ? okC : noC, fillColor: ok ? okC : noC, fillOpacity: ok ? 0.55 : 0.25 });
-      const txt = !b ? "no overpass" : ok ? `${fmt(b.nox_kt)} kt/yr NO<sub>x</sub>` : esc(STATUS_TEXT[b.status] || b.status);
+      markers[c].setStyle({ radius: r, weight: ok ? 1 : 1.3, color: ok ? okC : noC, fillColor: okC,
+        fillOpacity: ok ? 0.45 : 0, opacity: b ? 1 : 0.45 });
+      const txt = !b ? "Not observed" : ok ? `${fmt(b.nox_kt)} kt/yr NO<sub>x</sub>` : esc(STATUS_TEXT[b.status] || b.status);
       markers[c].bindTooltip(`<b>${esc(c)}</b> ${esc(S.stations[c].name)}<br>${txt}`);
     }
   }
@@ -116,24 +131,16 @@
     $("day-title").textContent = new Date(current + "T00:00:00Z").toLocaleDateString("en-GB",
       { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
     const times = [...new Set(rows.filter((o) => o.status !== "no_coverage").map((o) => o.t.slice(11, 16)))].sort();
-    $("day-overpass").textContent = times.length ? `TROPOMI overpass ${times[0]}–${times[times.length - 1]} UTC` : "";
+    $("day-overpass").textContent = times.length
+      ? `TROPOMI overpass ${times[0]}${times.length > 1 ? " to " + times[times.length - 1] : ""} UTC` : "No TROPOMI overpass";
     const seen = new Set(rows.filter((o) => o.status !== "no_coverage").map((o) => o.station));
     const ok = new Set(rows.filter((o) => o.status === "ok").map((o) => o.station));
     const cloudy = new Set(rows.filter((o) => o.status === "too_cloudy").map((o) => o.station));
-    // Sites that saw the same plume (o.shared) count once: the largest value of each group
-    const okRows = rows.filter((o) => o.status === "ok");
-    const groupOf = {};
-    for (const o of okRows) {
-      const g = [o.station, ...(o.shared ? o.shared.split(",") : [])].sort().join(",") + "|" + o.orbit;
-      groupOf[g] = Math.max(groupOf[g] || 0, o.nox_kt);
-    }
-    const total = Object.values(groupOf).reduce((s, v) => s + v, 0);
     $("day-stats").innerHTML = [
-      [ok.size + " / " + codes.length, "plants with an estimate"],
-      [fmt(total, 0), "kt/yr NO<sub>x</sub> (sum; shared plumes once)"],
-      [seen.size, "plants observed"],
-      [cloudy.size, "too cloudy"],
-    ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+      [`${ok.size}<small>/${codes.length}</small>`, "plants with an emission estimate"],
+      [seen.size, "plants inside the TROPOMI swath"],
+      [cloudy.size, "plants hidden by cloud"],
+    ].map(([v, l]) => `<div><dt>${v}</dt><dd>${l}</dd></div>`).join("");
     renderMap(rows);
     renderCards();
   }
@@ -141,26 +148,25 @@
   function overpassHtml(o) {
     const fig = o.figure
       ? `<button class="fig" type="button" data-src="${esc(o.figure)}" aria-label="Enlarge figure"><img loading="lazy" src="${esc(o.figure)}" alt="NO₂ plume and CSF cross-sections, ${esc(o.station)} ${esc(o.t)}"></button>`
-      : `<div class="nofig-box"><div class="nofig">${esc(STATUS_TEXT[o.status] || o.status)}${o.reason ? " — " + esc(o.reason) : ""}</div></div>`;
+      : `<div class="nofig-box"><div class="nofig">${esc(STATUS_TEXT[o.status] || o.status)}${o.reason ? ": " + esc(o.reason) : ""}</div></div>`;
     const m = o.status === "ok"
-      ? `<div class="big"><span>NO<sub>x</sub> emission</span><b>${fmt(o.nox_kt)} kt/yr</b></div>
-         <div><span>NO<sub>2</sub> flux</span><b>${fmt(o.no2_kg_s, 3)} kg/s</b></div>
+      ? `<div class="big"><span>NO<sub>x</sub> emission</span><b>${fmt(o.nox_kt)} <small>kt/yr</small></b></div>
+         <div><span>NO<sub>2</sub> flux</span><b>${fmt(o.no2_kg_s, 3)} <small>kg/s</small></b></div>
          <div><span>Sections used</span><b>${o.n_valid}/${o.n_sections}</b></div>`
       : `<div><span>Status</span><b>${esc(STATUS_TEXT[o.status] || o.status)}</b></div>
          <div><span>Valid pixels</span><b>${o.valid_fraction == null ? "–" : Math.round(o.valid_fraction * 100) + "%"}</b></div>
          <div><span>Plume pixels</span><b>${o.plume_px ?? "–"}</b></div>`;
     const wind = o.wind_speed == null ? "" :
-      `<div><span>Wind</span><b>${fmt(o.wind_speed)} m/s</b></div>
+      `<div><span>Wind</span><b>${fmt(o.wind_speed)} <small>m/s</small></b></div>
        <div><span>Wind level</span><b>${o.wind_level === "925hpa" ? "925 hPa" : "PBLH/2"}</b></div>
-       <div><span>Wind–plume angle</span><b>${fmt(o.angle, 0)}°</b></div>`;
-    const warn = (o.shared ? `<p class="warnline">⚠ Same plume also assigned to: ${o.shared.split(",").map((c) =>
+       <div><span>Wind to plume angle</span><b>${fmt(o.angle, 0)}°</b></div>`;
+    const warn = (o.shared ? `<p class="note"><b>Shared plume</b>also assigned to ${o.shared.split(",").map((c) =>
         esc(S.stations[c] ? `${S.stations[c].name} (${c})` : c)).join(", ")}</p>` : "")
-      + (o.neighbours ? `<p class="warnline">⚠ Neighbouring plant in plume: ${esc(o.neighbours)}</p>` : "");
+      + (o.neighbours ? `<p class="note"><b>Neighbour</b>${esc(o.neighbours)} lies inside the plume</p>` : "");
     const [vLabel, vClass] = VERSION(o);
     // Three parts, placed in the card's top / figure / bottom rows (see renderCards)
     return {
-      top: `<div class="otime">${esc(o.t.slice(11, 16))} UTC · orbit ${o.orbit}
-      · <span class="ver ${vClass}" title="${esc(versionTitle(o))}">${vLabel}</span></div>`,
+      top: `<div class="otime">${esc(o.t.slice(11, 16))} UTC, orbit ${o.orbit}<span class="ver ${vClass}" title="${esc(versionTitle(o))}">${vLabel}</span></div>`,
       fig,
       bot: `<div class="metrics">${m}${wind}</div>${warn}`,
     };
@@ -181,27 +187,28 @@
         .sort((a, b) => a.t.localeCompare(b.t));
       if (onlyOk && !list.some((o) => o.status === "ok")) continue;
       const b = list.length ? bestOf(list) : null;
-      const badge = b ? `<span class="badge ${badgeClass(b.status)}">${esc(STATUS_TEXT[b.status] || b.status)}</span>`
-                      : `<span class="badge no">No overpass</span>`;
+      const cls = b ? badgeClass(b.status) : "no";
+      const badge = `<span class="status ${cls}">${b ? esc(STATUS_TEXT[b.status] || b.status) : "Not observed"}</span>`;
       // One overpass at a time (the best first); orbit buttons switch when there are several,
       // so every card keeps the same height
       const shown = list.length ? [b, ...list.filter((o) => o !== b)] : [];
       const tabs = shown.length > 1
         ? `<div class="orbit-tabs" role="tablist">${shown.map((o, i) =>
-            `<button type="button" role="tab" class="otab${i ? "" : " on"}" data-i="${i}" aria-selected="${!i}">${esc(o.t.slice(11, 16))} UTC${o.status === "ok" ? " · " + fmt(o.nox_kt) + " kt/yr" : ""}</button>`).join("")}</div>` : "";
+            `<button type="button" role="tab" class="otab${i ? "" : " on"}" data-i="${i}" aria-selected="${!i}">${esc(o.t.slice(11, 16))} UTC${o.status === "ok" ? ", " + fmt(o.nox_kt) + " kt/yr" : ""}</button>`).join("")}</div>` : "";
       const parts = shown.map(overpassHtml);
       const part = (k) => parts.map((p, i) => `<div class="op" data-i="${i}"${i ? " hidden" : ""}>${p[k]}</div>`).join("");
       const members = st.members.length > 1
-        ? `<div class="members" title="${esc(st.members.map((m) => m.name).join(" · "))}">Site of ${st.members.length} plants: ${st.members.map((m) =>
-            `${esc(m.name)}${m.capacity_mw ? " (" + m.capacity_mw + " MW)" : ""}`).join(" · ")}</div>` : "";
+        ? `<div class="members">${st.members.length} plants: ${st.members.map((m) =>
+            `${esc(m.name)}${m.capacity_mw ? " (" + m.capacity_mw + " MW)" : ""}`).join(", ")}</div>` : "";
       // Card = 3 parts (top text / figure / numbers), aligned across a grid row by alignCards()
-      html.push(`<article class="card" id="card-${c}"><div class="ctop"><div class="card-head"><div><h3>${esc(st.name)} (${c})</h3>
-        <div class="cap">${st.capacity_mw} MW · ${esc(st.state || "")} · ${st.lat.toFixed(3)}°N ${st.lon.toFixed(3)}°E</div></div>${badge}</div>${members}${tabs}${part("top")}</div>
+      html.push(`<article class="card s-${cls}" id="card-${c}"><div class="ctop"><div class="card-head"><span class="code">${c}</span><div>
+        <h3>${esc(st.name)}</h3><div class="cap">${st.capacity_mw} MW, ${esc(st.state || "")}, ${st.lat.toFixed(3)}°N ${st.lon.toFixed(3)}°E</div>${badge}${members}</div></div>
+        ${tabs}${part("top")}</div>
         <div class="cfig">${shown.length ? part("fig") : `<div class="nofig-box"><div class="nofig">Not observed on this day</div></div>`}</div>
         <div class="cbot">${part("bot")}</div></article>`);
     }
     $("cards").innerHTML = html.join("") ||
-      `<p class="muted">No plant matches${onlyOk ? " with an estimate on this day — untick “Only with an estimate” to see all" : ""}.</p>`;
+      `<p class="empty">No plant matches${onlyOk ? " with an estimate on this day. Clear “With estimate only” to see all plants" : ""}.</p>`;
     for (const btn of document.querySelectorAll(".fig")) btn.addEventListener("click", () => openViewer(btn.dataset.src));
     for (const tab of document.querySelectorAll(".otab")) tab.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -237,12 +244,17 @@
     }
   }
   let alignTimer;
-  window.addEventListener("resize", () => { clearTimeout(alignTimer); alignTimer = setTimeout(alignCards, 100); });
+  window.addEventListener("resize", () => {
+    clearTimeout(alignTimer);
+    alignTimer = setTimeout(() => { alignCards(); renderTimeseries(); }, 100);
+  });
 
   function focusCard(c) {
-    $("only-ok").checked = false;
+    // Show the clicked plant: clear the filters that hide it. "With estimate only" is turned
+    // off only if this plant has no estimate on the day.
     $("search").value = "";
     $("state-filter").value = "";
+    if (!(byDay[current] || []).some((o) => o.station === c && o.status === "ok")) $("only-ok").checked = false;
     renderCards();
     const el = $("card-" + c);
     el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -268,7 +280,8 @@
   function renderTimeseries() {
     const c = tsSel.value;
     const pts = estimates[c];
-    const W = 900, H = 260, L0 = 48, R0 = 12, T0 = 10, B0 = 30;
+    // Drawn at the box's own width (1 SVG unit = 1 px), so the labels keep their size
+    const W = Math.max(300, Math.round($("ts").clientWidth || 560)), H = 270, L0 = 44, R0 = 6, T0 = 10, B0 = 28;
     const t0 = Date.parse(days[0] + "T00:00:00Z"), t1 = Date.parse(days[days.length - 1] + "T23:59:59Z");
     const ymax = Math.max(10, ...pts.map((p) => p.nox_kt)) * 1.1;
     const x = (t) => L0 + (W - L0 - R0) * (t - t0) / Math.max(t1 - t0, 1);
@@ -276,10 +289,11 @@
 
     const yt = niceTicks(ymax, 5).map((v) =>
       `<line x1="${L0}" x2="${W - R0}" y1="${y(v)}" y2="${y(v)}"/><text x="${L0 - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("");
-    const nX = Math.min(days.length, 7);
+    const nX = Math.max(2, Math.min(days.length, Math.floor((W - L0) / 105)));
     const xt = Array.from({ length: nX }, (_, i) => {
       const t = t0 + (t1 - t0) * (nX === 1 ? 0.5 : i / (nX - 1));
-      return `<text x="${x(t)}" y="${H - 10}" text-anchor="middle">${new Date(t).toISOString().slice(0, 10)}</text>`;
+      const anchor = i === 0 ? "start" : i === nX - 1 ? "end" : "middle";   // end labels stay inside
+      return `<text x="${x(t)}" y="${H - 8}" text-anchor="${anchor}">${new Date(t).toISOString().slice(0, 10)}</text>`;
     }).join("");
     const circles = pts.map((p) => {
       const t = Date.parse(p.t + "Z");
@@ -305,7 +319,7 @@
     $("ts").innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NOₓ emission time series for ${esc(c)}">
       <g class="axis">${yt}${xt}<text x="12" y="${T0 + (H - B0) / 2}" transform="rotate(-90 12 ${T0 + (H - B0) / 2})" text-anchor="middle">NO<tspan baseline-shift="sub" font-size="75%">x</tspan> (kt/yr)</text></g>
       <line class="today" x1="${x(tc)}" x2="${x(tc)}" y1="${T0}" y2="${H - B0}"/>${band}${circles}${medLine}</svg>
-      <div class="legend"><span>● estimate</span><span style="color:var(--warn)">○ neighbouring plant in plume</span>${med ? '<span class="lg-med">━ 30-day running median</span><span class="lg-band">▮ 25–75 % range</span>' : ""}<span>┆ selected day</span><span>${pts.length} estimates</span></div>`;
+      <div class="legend"><span><i class="k-pt"></i>Single overpass</span><span><i class="k-flag"></i>Neighbouring plant in plume</span>${med ? '<span><i class="k-med"></i>Running median, 30 days</span><span><i class="k-band"></i>25 to 75 % range</span>' : ""}<span><i class="k-day"></i>Selected day</span><span class="count">n = ${pts.length}</span></div>`;
   }
 
   function niceTicks(max, n) {
@@ -370,14 +384,14 @@
     emissions: An integrated satellite-based dual-species approach using TROPOMI and CO2M retrievals,
     <i>Atmos. Meas. Tech.</i>, 19, 8229–8251,
     <a href="https://doi.org/10.5194/amt-19-8229-2026" target="_blank" rel="noopener">https://doi.org/10.5194/amt-19-8229-2026</a>, 2026.</p>
-  <ul>
-    <li><b>Data:</b> TROPOMI/Sentinel-5P L2 tropospheric NO<sub>2</sub>, pixels with qa ≥ ${M.qa_min}, from NASA GES DISC. Downloaded granules are deleted after processing.</li>
-    <li><b>Versions:</b> every estimate is first <span class="ver v-prelim">Preliminary</span> (near-real-time NRTI retrieval + GFS wind, same day), is recomputed with <span class="ver v-era5">ERA5 wind</span> about ${M.era5_delay} days later, and becomes <span class="ver v-final">Final</span> with the offline (OFFL) retrieval + ERA5 after about two weeks — again if a reprocessed (RPRO) retrieval appears. The page always shows the best version available; the version history is kept.</li>
-    <li><b>Wind:</b> ERA5 reanalysis (Copernicus), or ${esc(M.wind_model)} (Open-Meteo) for preliminary estimates, at the overpass time; 925 hPa or half the boundary-layer height, whichever is better aligned with the plume.</li>
-    <li><b>NO<sub>x</sub>:</b> NO<sub>x</sub>/NO<sub>2</sub> = ${M.nox_ratio}, chemical loss corrected with a ${M.lifetime_h} h NO<sub>x</sub> lifetime; reported as NO<sub>2</sub> mass (kt/yr).</li>
-    <li><b>Caveats:</b> single-overpass estimates are noisy — use the running median. Near-real-time retrievals are less accurate than the offline product. Values flagged with a neighbouring plant may include its emissions. Plant locations: OpenStreetMap, checked against the WRI Global Power Plant Database.</li>
-  </ul>`;
-  $("footer").innerHTML = `Updated ${esc(S.generated)} UTC · ${S.overpasses.length} overpasses since ${days[0] || "–"}`;
+  <dl>
+    <div><dt>Data</dt><dd>TROPOMI/Sentinel-5P L2 tropospheric NO<sub>2</sub>, pixels with qa ≥ ${M.qa_min}, from NASA GES DISC. Downloaded granules are deleted after processing.</dd></div>
+    <div><dt>Versions</dt><dd>Every estimate is first <span class="ver v-prelim">Preliminary</span> (near-real-time NRTI retrieval and GFS wind, same day). It is recomputed with <span class="ver v-era5">ERA5 wind</span> about ${M.era5_delay} days later and becomes <span class="ver v-final">Final</span> with the offline (OFFL) retrieval and ERA5 after about two weeks, and again if a reprocessed (RPRO) retrieval appears. The page shows the best version available; the version history is kept.</dd></div>
+    <div><dt>Wind</dt><dd>ERA5 reanalysis (Copernicus), or ${esc(M.wind_model)} (Open-Meteo) for preliminary estimates, at the overpass time; 925 hPa or half the boundary-layer height, whichever is better aligned with the plume.</dd></div>
+    <div><dt>NO<sub>x</sub></dt><dd>NO<sub>x</sub>/NO<sub>2</sub> = ${M.nox_ratio}, chemical loss corrected with a ${M.lifetime_h} h NO<sub>x</sub> lifetime; reported as NO<sub>2</sub> mass (kt/yr).</dd></div>
+    <div><dt>Caveats</dt><dd>Single-overpass estimates are noisy, so use the running median. Near-real-time retrievals are less accurate than the offline product. Values flagged with a neighbouring plant may include its emissions. Plant locations: OpenStreetMap, checked against the WRI Global Power Plant Database.</dd></div>
+  </dl>`;
+  $("footer").innerHTML = `Updated ${esc(S.generated)} UTC. ${S.overpasses.length} overpasses since ${days[0] || "–"}.`;
 
   if (days.length) setDay(current);
 })();
