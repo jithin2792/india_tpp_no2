@@ -389,6 +389,9 @@
 
   // ── Method + footer ───────────────────────────────────────────────────────
   const M = S.method;
+  const nSites = codes.length;
+  const nPlants = codes.reduce((n, c) => n + (S.stations[c].members.length || 1), 0);
+  const totalGW = codes.reduce((t, c) => t + S.stations[c].capacity_mw, 0) / 1000;
   $("method").innerHTML = `<p>The plume detection and cross-sectional flux method used here is adapted from
     Sukumaran et al. (2026).</p>
   <p class="ref">Sukumaran, J., Pillai, D., Kuhlmann, G., Thilakan, V., and Dhiman, A.: Monitoring Indian CO<sub>2</sub>
@@ -397,10 +400,11 @@
     <a href="https://doi.org/10.5194/amt-19-8229-2026" target="_blank" rel="noopener">https://doi.org/10.5194/amt-19-8229-2026</a>, 2026.</p>
   <dl>
     <div><dt>Data</dt><dd>TROPOMI/Sentinel-5P L2 tropospheric NO<sub>2</sub>, pixels with qa ≥ ${M.qa_min}, from NASA GES DISC. Downloaded granules are deleted after processing.</dd></div>
+    <div><dt>Plants</dt><dd>All coal and lignite power plants in India with a capacity of at least 1000 MW, plus the plants studied in Sukumaran et al. (2026). Large plants are selected because their NO<sub>2</sub> plumes are usually strong enough to stand out from the background at TROPOMI's resolution (about 3.5 × 5.5 km); plumes of smaller plants are rarely detectable. Plants less than 4 km apart cannot be separated by TROPOMI and are monitored as one site, which also includes smaller plants (≥ 100 MW) within that distance. The Singrauli plants (Vindhyachal, Singrauli, Anpara, Sasan and Rihand), whose plumes merge, form one site (VDL). In total ${nSites} sites with ${nPlants} plants and ${fmt(totalGW, 0)} GW. Locations and capacities: OpenStreetMap, checked against the WRI Global Power Plant Database.</dd></div>
     <div><dt>Versions</dt><dd>Every estimate is first <span class="ver v-prelim">Preliminary</span> (near-real-time NRTI retrieval and GFS wind, same day). It is recomputed with <span class="ver v-era5">ERA5 wind</span> about ${M.era5_delay} days later and becomes <span class="ver v-final">Final</span> with the offline (OFFL) retrieval and ERA5 after about two weeks, and again if a reprocessed (RPRO) retrieval appears. The page shows the best version available; the version history is kept.</dd></div>
     <div><dt>Wind</dt><dd>ERA5 reanalysis (Copernicus), or ${esc(M.wind_model)} (Open-Meteo) for preliminary estimates, at the overpass time; 925 hPa or half the boundary-layer height, whichever is better aligned with the plume.</dd></div>
     <div><dt>NO<sub>x</sub></dt><dd>NO<sub>x</sub>/NO<sub>2</sub> = ${M.nox_ratio}, chemical loss corrected with a ${M.lifetime_h} h NO<sub>x</sub> lifetime; reported as NO<sub>2</sub> mass (kt/yr).</dd></div>
-    <div><dt>Caveats</dt><dd>Single-overpass estimates are noisy, so use the running median. Near-real-time retrievals are less accurate than the offline product. Values flagged with a neighbouring plant may include its emissions. Plant locations: OpenStreetMap, checked against the WRI Global Power Plant Database.</dd></div>
+    <div><dt>Caveats</dt><dd>Single-overpass estimates are noisy, so use the running median. Near-real-time retrievals are less accurate than the offline product. Values flagged with a neighbouring plant may include its emissions.</dd></div>
   </dl>`;
   $("footer").innerHTML = `Updated ${esc(S.generated)} UTC. ${S.overpasses.length} overpasses since ${days[0] || "–"}.`;
 
