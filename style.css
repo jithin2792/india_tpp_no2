@@ -1,38 +1,33 @@
 /* GHG Emission Monitoring: research-bulletin layout.
    Serif text, monospace figures, square corners, hairline rules; colours from the GMA logo. */
+/* One theme for every browser and system setting (user's choice, 2026-12-09): black page.
+   The figures' own background (#1e2125, pipeline/plots.py SURFACE) is set on .fig below. */
 :root {
-  --paper: #ffffff;
-  --paper-2: #f3f5f4;         /* table stripes, input fields */
-  --ink: #14201b;
-  --ink-2: #4c5a54;           /* secondary text */
-  --ink-3: #7d8984;           /* captions, axis text */
-  --rule: #d5dbd8;
-  --rule-strong: #14201b;
-  --mast: #0f2a22;            /* GMA deep green, darkened */
-  --mast-ink: #e8f0ec;
-  --mast-ink-2: #9fb8ae;
-  --teal: #006d68;            /* GMA teal */
-  --turq: #2bcdc7;            /* GMA turquoise */
-  --ok: #006d68;
-  --warn: #a35200;
-  --none: #8a9590;
-  --plume: #c4501a;
-  --map-sea: #e4ecef;
-  --map-land: #ffffff;
-  --map-other: #eef1ef;
-  --map-border: #7d8984;
-  --map-state: #c8d0cc;
+  color-scheme: dark;         /* dark form controls and scrollbars */
+  --paper: #000000;
+  --paper-2: #111716;         /* table row hover, empty figure boxes, input fields */
+  --ink: #e3eae6;
+  --ink-2: #a9b6b0;           /* secondary text */
+  --ink-3: #7c8a84;           /* captions, axis text */
+  --rule: #232c29;
+  --rule-strong: #c9d3ce;
+  --mast: #08130f;            /* GMA deep green, darkened */
+  --mast-ink: #e3eae6;
+  --mast-ink-2: #8aa69b;
+  --teal: #2bcdc7;            /* GMA turquoise (teal #006d68 is too dark on black) */
+  --turq: #2bcdc7;
+  --ok: #2bcdc7;
+  --warn: #e89a52;
+  --none: #65716c;
+  --plume: #f0844a;
+  --map-sea: #070d10;
+  --map-land: #1b2320;
+  --map-other: #0f1513;
+  --map-border: #6c7a74;
+  --map-state: #34403b;
   --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, serif;
   --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0c1110; --paper-2: #141b19; --ink: #e3eae6; --ink-2: #a9b6b0; --ink-3: #7c8a84;
-    --rule: #26302d; --rule-strong: #c9d3ce; --mast: #08130f; --mast-ink: #e3eae6; --mast-ink-2: #8aa69b;
-    --teal: #2bcdc7; --ok: #2bcdc7; --warn: #e89a52; --none: #65716c; --plume: #f0844a;
-    --map-sea: #0a1417; --map-land: #1d2522; --map-other: #131a18; --map-border: #6c7a74; --map-state: #34403b;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -58,7 +53,7 @@ button, select, input { font: inherit; }
   height: 34px; padding: 0 10px; border-radius: 0; font-family: var(--mono); font-size: .9rem;
 }
 .day-nav select { border-left: 0; border-right: 0; cursor: pointer; }
-.day-nav select option { color: #14201b; background: #fff; }
+.day-nav select option { color: var(--ink); background: var(--paper-2); }
 .day-nav button { cursor: pointer; min-width: 36px; }
 .day-nav button:hover:not(:disabled), .day-nav select:hover { background: rgba(255,255,255,.08); }
 .day-nav button:disabled { opacity: .35; cursor: default; }
@@ -228,6 +223,7 @@ dialog .close { display: block; margin: 0 0 8px auto; background: transparent; c
 .leaflet-container { background: var(--map-sea); font: .8rem var(--sans); }
 .leaflet-bar, .leaflet-bar a { border-radius: 0 !important; }
 .leaflet-bar a, .leaflet-bar a:hover { background: var(--paper); color: var(--ink); border-bottom-color: var(--rule); }
+.leaflet-bar a.leaflet-disabled { background: var(--paper-2); color: var(--ink-3); }
 .leaflet-container .leaflet-control-attribution { background: var(--paper); color: var(--ink-3); opacity: .9; }
 .leaflet-tooltip { border-radius: 0; font: .8rem/1.4 var(--sans); }
 .load-error { margin: 20px 0; padding: 12px 14px; border-left: 3px solid var(--warn); background: var(--paper-2); color: var(--warn); font-family: var(--sans); }
