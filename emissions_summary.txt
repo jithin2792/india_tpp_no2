@@ -1,5 +1,5 @@
 # GHG Emission Monitoring (GMA Lab) - NOx emissions of Indian coal power plants from TROPOMI NO2
-# All NOx estimates so far, per plant: mean, standard deviation, median and 25-75 % range. Generated 2027-01-01 12:38 UTC.
+# All NOx estimates so far, per plant: mean, standard deviation, median and 25-75 % range. Generated 2027-01-02 12:36 UTC.
 # NOx in kilotonnes per year (as NO2). '-' = only one estimate.
 # Single-overpass estimates are noisy with occasional outliers: the median and the 25-75 % range
 # are more robust than mean and standard deviation (the website's time series shows those).
@@ -7,102 +7,102 @@
 Sl. No  Plant                                                                                        Estimates  Mean NOx (kt/yr)  Std. dev. (kt/yr)  Median NOx (kt/yr)  25 % (kt/yr)  75 % (kt/yr)
 ------  -------------------------------------------------------------------------------------------  ---------  ----------------  -----------------  ------------------  ------------  ------------
      1  Akaltara-KMPCL PS                                                                                   25              81.9               39.4                74.0          53.4         113.3
-     2  Amravati TPS                                                                                        31              14.5               10.3                11.3           8.9          16.1
-     3  Angul PS                                                                                            35              14.6               21.1                 8.6           4.4          13.6
-     4  Angul Smelter PS                                                                                    24              68.6               26.6                65.0          54.3          79.2
+     2  Amravati TPS                                                                                        31              14.5               10.3                10.9           8.9          16.1
+     3  Angul PS                                                                                            36              18.2               29.7                 8.9           4.4          17.5
+     4  Angul Smelter PS                                                                                    24              67.7               27.2                65.5          50.4          79.2
      5  Anuppur TPS                                                                                         16              12.1                6.5                12.3           7.6          14.4
-     6  Bakreshwar TPS                                                                                      21              17.5               24.2                 9.0           5.8          15.4
+     6  Bakreshwar TPS                                                                                      22              17.3               24.3                 8.8           5.7          15.0
      7  Balco - III + Balco-II PS + Dr. Shyama Prasad Mukherjee TPS                                         28              66.9               56.3                54.4          31.9          80.4
      8  Baradarha PS                                                                                        22              57.2               43.6                50.9          13.3          89.1
-     9  Barh STPS                                                                                           40              22.9               13.5                22.6          12.4          30.9
-    10  Barmer PS                                                                                           35              12.5               11.2                 8.6           5.8          16.1
+     9  Barh STPS                                                                                           41              23.2               13.5                23.0          12.7          31.3
+    10  Barmer PS                                                                                           36              12.5               11.1                 8.6           5.8          15.2
     11  Bhadradri TPS                                                                                       22              13.8               10.2                12.7           5.1          20.0
     12  Bhusawal TPS                                                                                        37              16.7                7.9                14.5          11.1          20.5
-    13  Chandrapur STPS                                                                                     33              30.7               11.9                30.8          23.2          36.5
+    13  Chandrapur STPS                                                                                     34              30.8               12.2                31.3          22.0          37.4
     14  Chhabra TPS                                                                                         28              25.3               10.8                23.7          16.7          29.5
-    15  Dadri PS                                                                                            33              67.4               44.0                60.3          44.2          80.3
+    15  Dadri PS                                                                                            33              67.6               43.9                60.3          44.2          80.3
     16  Darlipali STPS                                                                                      17              27.6               28.2                22.9           2.5          41.5
-    17  Dr Narla Tata Rao TPS                                                                               21              18.5                7.9                16.3          14.4          23.1
-    18  Durgapur Steel TPS                                                                                  29              72.1               39.0                58.0          40.4          99.9
+    17  Dr Narla Tata Rao TPS                                                                               21              18.5                7.8                16.3          14.4          23.1
+    18  Durgapur Steel TPS                                                                                  30              75.1               39.8                59.3          42.2         109.6
     19  Essar Power + Vadinar PS                                                                            54              40.6               26.9                39.6          26.5          48.6
-    20  Farakka STPS                                                                                        32              18.7               14.2                15.3          11.0          19.9
-    21  Feroze Gandhi Unchahar TPS                                                                          37              19.6               11.1                18.1          12.7          23.0
-    22  Gadarwara STPS                                                                                      26              14.9               11.2                11.7           8.2          16.7
-    23  GMR Chhattisgarh Energy Limited                                                                     11              41.3               37.4                24.4          22.3          33.1
+    20  Farakka STPS                                                                                        33              17.9               13.7                14.8          10.9          19.1
+    21  Feroze Gandhi Unchahar TPS                                                                          38              21.1               14.6                18.4          12.9          23.0
+    22  Gadarwara STPS                                                                                      27              14.7               11.1                11.5           8.1          16.1
+    23  GMR Chhattisgarh Energy Limited                                                                     12              42.7               36.0                26.4          23.2          40.3
     24  Godda TPS                                                                                           20              17.1               14.6                 9.1           6.8          29.5
-    25  H'duaganj                                                                                           15              44.7               64.7                27.6          14.4          40.2
+    25  H'duaganj                                                                                           15              45.1               64.6                27.6          14.4          41.5
     26  IB TPS                                                                                              12              66.2               62.4                54.4          24.0          88.4
     27  IL&FS Tamil Nadu TPS                                                                                16              12.9               14.3                 8.9           2.1          18.3
     28  Indira Gandhi STPS + Mahatma Gandhi TPS                                                             41              25.2               18.1                22.1          12.7          28.1
     29  Jawaharpur STPS                                                                                     12              33.7               21.2                31.3          22.7          45.5
-    30  Jaypee Nigrie STPS                                                                                   6              20.7               20.2                11.2           9.5          37.1
-    31  Jharsuguda Sterlite PS + Jharsuguda CPP PS                                                          12              43.6               41.8                33.3          15.9          52.6
+    30  Jaypee Nigrie STPS                                                                                   7              17.9               19.9                10.5           5.2          28.7
+    31  Jharsuguda Sterlite PS + Jharsuguda CPP PS                                                          13              43.3               40.0                40.4          17.2          49.8
     32  JSW Ratnagiri PS                                                                                    26              11.7                8.2                10.1           6.6          14.3
-    33  Kahalgaon TPS                                                                                       34              18.7               12.5                16.3          11.0          29.0
-    34  Kakatiya TPS                                                                                        24              12.3               17.7                 8.0           5.3           9.8
+    33  Kahalgaon TPS                                                                                       35              18.3               12.5                16.3           8.2          28.7
+    34  Kakatiya TPS                                                                                        24              12.1               17.8                 7.0           5.2           9.8
     35  Kalisindh TPS                                                                                       21              10.9               10.8                 8.8           5.3          10.7
-    36  Kamalanga TPS                                                                                       23              54.5               32.0                50.0          30.2          69.6
+    36  Kamalanga TPS                                                                                       23              53.8               32.3                47.2          28.8          69.6
     37  Kawai TPS                                                                                           36              12.8                9.6                 9.7           5.6          19.6
-    38  Khaparkheda TPS                                                                                     39              44.1               18.3                42.1          32.3          53.1
+    38  Khaparkheda TPS                                                                                     38              43.9               18.5                42.1          32.0          53.0
     39  Khargone PS                                                                                         21              17.5               16.0                13.1          10.8          15.6
-    40  Khurja STPS                                                                                         12              30.0               23.1                23.8          15.2          35.2
-    41  Koderma TPS                                                                                         25              10.2               12.8                 7.4           3.0          10.4
-    42  Koradi TPS                                                                                          37              47.4               19.4                41.9          36.4          56.2
+    40  Khurja STPS                                                                                         12              30.3               23.2                23.8          15.2          36.2
+    41  Koderma TPS                                                                                         26              10.2               12.6                 7.1           3.5          11.5
+    42  Koradi TPS                                                                                          37              47.3               19.4                41.9          36.4          56.2
     43  Korba STPS + Hasdeo TPS Korba West                                                                  28              54.5               48.9                45.3          18.7          69.7
     44  Kota TPS                                                                                            28              21.1                7.0                20.0          17.1          25.0
-    45  Kothagudem TPS                                                                                      21              19.8               12.7                17.7          12.4          21.7
-    46  KPCL Bellary TPS                                                                                    36              22.9               14.1                17.1          12.2          33.9
+    45  Kothagudem TPS                                                                                      21              19.8               12.6                17.7          12.4          21.7
+    46  KPCL Bellary TPS                                                                                    36              23.0               14.1                17.1          12.2          33.9
     47  Kudgi STPS                                                                                          28              19.6                8.1                17.5          16.0          21.9
     48  Lalitpur TPS                                                                                        42              12.8                7.2                10.8           8.4          16.3
     49  LARA STPS                                                                                           10              70.4               40.5                67.2          61.8          77.5
-    50  Mahan TPS                                                                                           36              25.9               47.4                 5.2           1.7          22.3
+    50  Mahan TPS                                                                                           37              25.5               46.8                 5.4           1.8          20.7
     51  Maithon PS                                                                                          30              36.8               20.3                35.8          21.5          50.9
     52  Marwa TPS                                                                                           24              91.3               38.4                90.7          66.2         108.1
-    53  Mauda STPS                                                                                          27              17.6               14.1                13.7           8.4          27.2
-    54  Meenakshi Thamminapatnam TPS + Simhapuri PS                                                         22              27.7               12.1                26.4          20.3          35.1
+    53  Mauda STPS                                                                                          28              17.3               13.9                13.2           8.5          26.9
+    54  Meenakshi Thamminapatnam TPS + Simhapuri PS                                                         23              26.8               12.7                25.0          19.6          35.0
     55  Meja TPS                                                                                            29              26.7               17.6                22.4          15.4          32.8
-    56  Mejia TPS                                                                                           25              67.9               37.9                68.8          47.1          84.3
+    56  Mejia TPS                                                                                           25              69.8               35.5                68.8          48.1          84.3
     57  Mettur TPS                                                                                          22              19.7               10.3                17.8          13.3          24.9
     58  Mundra TPS + Coastal Gujarat Power Ltd                                                              52              35.6               16.1                35.4          27.7          41.8
-    59  Mutiara TPS                                                                                         13              16.4               14.2                11.3           7.4          19.5
-    60  Nabinagar STPS                                                                                      32              21.3               10.3                22.1          16.3          25.8
+    59  Mutiara TPS                                                                                         13              16.3               13.9                11.3           7.4          19.5
+    60  Nabinagar STPS                                                                                      33              21.6               10.3                22.1          16.4          26.3
     61  Nabinagar TPS                                                                                       27              19.6                9.3                18.8          15.4          23.8
     62  Neyveli TPS II + Neyveli New TPS                                                                    18              29.3               19.7                26.3          18.6          36.6
-    63  North Chennai TPS + Vallur TPS                                                                      26              24.7               23.8                16.0           9.4          30.0
-    64  NTPC Ramagundam TPS + Telangana STPS                                                                38              34.9               16.6                30.8          26.7          39.6
+    63  North Chennai TPS + Vallur TPS                                                                      27              23.9               23.6                13.1           9.4          29.4
+    64  NTPC Ramagundam TPS + Telangana STPS                                                                39              34.5               16.6                30.6          25.5          39.3
     65  NTPC Tanda                                                                                          37              20.2               12.5                17.3          12.5          22.5
     66  Obra TPS                                                                                            23              28.0               48.7                12.0           3.0          26.0
-    67  Paras TPS                                                                                           20              15.1               11.4                10.6           9.4          14.7
+    67  Paras TPS                                                                                           19              13.1                7.5                10.5           9.3          14.5
     68  Prayagraj STPS                                                                                      35              17.9               15.0                12.8           7.7          28.7
-    69  Raghunathpur TPS                                                                                    31              41.1               25.1                35.3          29.3          46.5
-    70  Raichur TPS                                                                                         36              22.9                8.2                22.8          18.6          28.0
+    69  Raghunathpur TPS                                                                                    30              41.7               25.3                35.4          30.2          48.6
+    70  Raichur TPS                                                                                         37              22.7                8.2                22.7          18.3          28.2
     71  Rajiv Gandhi TPS                                                                                    30              18.9               19.1                15.5           9.1          20.6
-    72  Rajpura TPS                                                                                         35              49.9               38.9                39.9          25.1          59.1
-    73  RattanIndia Nashik TPS                                                                              14              14.5               15.7                10.6           4.1          20.0
-    74  Rayalaseema TPS                                                                                     30              28.3               15.5                23.7          17.8          34.7
-    75  Rosa TPS                                                                                            26              18.4               10.5                18.2          15.3          20.9
-    76  Sagardighi TPS                                                                                      14              32.4               28.5                21.0           9.3          54.3
-    77  Sanjay Gandhi TPS                                                                                   45              12.8                7.4                12.3           8.0          16.3
+    72  Rajpura TPS                                                                                         35              50.0               38.8                39.9          25.4          59.1
+    73  RattanIndia Nashik TPS                                                                              15              13.6               15.6                 9.4           2.0          20.0
+    74  Rayalaseema TPS                                                                                     30              28.3               15.6                23.7          17.8          34.7
+    75  Rosa TPS                                                                                            27              19.9               12.9                18.9          15.3          22.1
+    76  Sagardighi TPS                                                                                      15              31.6               27.6                20.7          10.4          52.9
+    77  Sanjay Gandhi TPS                                                                                   46              12.7                7.3                12.3           8.0          16.2
     78  Satpura TPS                                                                                         34               7.7                6.8                 6.2           5.1           8.1
     79  Shree Singaji TPS                                                                                   40              12.8                7.0                12.4           7.4          16.7
     80  Sikka TPS                                                                                           53              28.4               29.6                22.6           5.2          38.9
-    81  Simhadri STPS                                                                                       33              29.2               10.7                31.1          21.5          37.1
-    82  Singareni TPS                                                                                       40              12.5               12.7                 7.1           5.2          14.5
+    81  Simhadri STPS                                                                                       34              29.0               10.7                31.0          20.5          36.7
+    82  Singareni TPS                                                                                       41              12.2               12.7                 7.0           4.9          14.0
     83  Sipat TPS                                                                                           29              57.9               41.5                54.4          20.8          85.8
-    84  Solapur TPS                                                                                         19              13.2                4.4                13.5          10.6          15.6
+    84  Solapur TPS                                                                                         19              13.3                4.4                13.5          10.6          15.6
     85  Sri Damodaram Sanjeevaiah TPS + Thermal Powertech PS + Sembcorp Gayatri Power Limited (NCC)         25              20.1               11.1                18.1          13.7          24.4
-    86  Suratgarh STPS                                                                                      44              26.6               14.5                26.0          18.3          31.7
-    87  Talcher STPS                                                                                        35              35.6               29.2                32.7          20.9          37.0
+    86  Suratgarh STPS                                                                                      45              26.2               14.6                25.4          17.7          31.5
+    87  Talcher STPS                                                                                        35              34.8               26.3                32.7          20.9          37.0
     88  Talwandi Sabo Power Limited                                                                         35              28.0               15.1                27.6          16.0          39.2
     89  Tamnar PS                                                                                           24              64.3               43.3                67.4          39.6          95.8
     90  Tiroda TPS                                                                                          31              16.4                7.9                15.6          12.0          20.2
     91  Tuticorin TPS + NTPL TPS + SEPC                                                                     21              20.2                9.2                19.3          13.5          26.4
-    92  Uchpinda PS + Athena Chhattisgarh PS                                                                25              48.8               45.4                53.1           6.5          83.1
+    92  Uchpinda PS + Athena Chhattisgarh PS                                                                26              50.7               45.5                53.6           6.7          84.7
     93  Udangudi TPS                                                                                        17              16.2               11.3                15.6          10.2          21.3
-    94  Udupi Power Corporation Limited                                                                     13              10.8                7.8                 6.5           4.7          18.5
-    95  Ukai TPS                                                                                            26               7.6                6.4                 4.9           2.5          11.2
-    96  Vindhyachal + Sasan UMPP + Rihand TPS + …                                                           46             109.0               29.9               113.7          94.9         131.0
-    97  Vizag TPS                                                                                           39              29.2               13.0                31.9          17.7          38.2
+    94  Udupi Power Corporation Limited                                                                     13              10.8                7.8                 6.7           4.7          18.5
+    95  Ukai TPS                                                                                            26               7.7                6.4                 4.9           2.5          11.6
+    96  Vindhyachal + Sasan UMPP + Rihand TPS + …                                                           47             110.4               31.2               114.5          95.0         132.1
+    97  Vizag TPS                                                                                           40              29.0               12.8                30.6          18.1          38.1
     98  Wanakbori TPS                                                                                       34              21.8               13.4                18.6          15.6          24.8
-    99  Yadadri TPS                                                                                         16              28.2               19.0                25.4          14.3          39.6
-   100  Yermarus TPS                                                                                        31              23.0                9.4                23.2          17.5          26.8
+    99  Yadadri TPS                                                                                         16              27.6               18.7                25.4          14.3          38.0
+   100  Yermarus TPS                                                                                        32              22.4                9.7                23.2          17.4          26.8
